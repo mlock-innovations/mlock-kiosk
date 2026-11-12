@@ -18,5 +18,14 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      'no-console': 'error',
+      eqeqeq: ['error', 'always'],
+    },
+  },
+  // The console sink is the one place allowed to write to the browser console.
+  {
+    files: ['src/lib/logger/console-sink.ts'],
+    rules: { 'no-console': 'off' },
   },
 ])
