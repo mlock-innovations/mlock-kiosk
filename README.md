@@ -2,8 +2,6 @@
 
 The touchscreen at a locker station. A React 19 + TypeScript + Vite single-page app with screens for idle (attract), home, booking, unlock, extend and help. In production it runs on a Raspberry Pi in a full-screen Chromium window.
 
-**Which branch:** work from `main`.
-
 Part of a five-repo system. **Full setup guide: see the `mlock-backend` README.** Start the backend first. This app needs no third-party accounts of its own; only the backend.
 
 ## Run it on your computer
@@ -41,7 +39,7 @@ The backend has helper scripts for local testing: `scripts/DEV-ONLY-register-kio
 
 ## Git rules
 
-No direct commits to `staging` or `main`; open a pull request. Never commit `.env*` files.
+Never commit `.env*` files.
 
 ## Known gaps
 
