@@ -48,5 +48,4 @@ No direct commits to `staging` or `main`; open a pull request. Never commit `.en
 - The comments in `src/config.ts` still talk about an "API gateway" and "Azure". That is the old setup. Point `VITE_CLOUD_API_URL` at `mlock-backend`.
 - The Raspberry Pi **edge agent** source is in the separate `mlock-edge-agent` repo (last updated May 2026, not checked here).
 - `src/api/client.ts` sends no device login itself. The station installer in the `mlock-station-proxy` repo asks for a station credential (`Kiosk <id>.<secret>`, the backend's kiosk device login, created in the admin panel) and keeps it in `/etc/mlock-proxy/credential.conf`. The proxy most likely adds it to API calls. Not confirmed: read `conf/snippets/api-proxy.conf` in that repo.
-- `.gitignore` does not list `.env` files yet. Add `.env*` (but keep `.env.example`) so a secret cannot be committed by accident.
 - The repo has no CI. Run `npm run lint` and `npm run build` before opening a PR.
