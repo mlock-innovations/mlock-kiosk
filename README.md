@@ -4,7 +4,7 @@ The touchscreen at a locker station. A React 19 + TypeScript + Vite single-page 
 
 **Which branch:** work from `main`.
 
-Part of a five-repo system. **Full setup guide: see the `mlock-backend` README.** Start the backend first.
+Part of a five-repo system. **Full setup guide: see the `mlock-backend` README.** Start the backend first. This app needs no third-party accounts of its own; only the backend.
 
 ## Run it on your computer
 
