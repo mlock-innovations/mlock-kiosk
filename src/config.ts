@@ -1,51 +1,39 @@
-// Edge agent runs locally on the Raspberry Pi at this address.
-// For local development on your Mac, this will fail and the client
-// will automatically fall back to the cloud API below.
-export const EDGE_AGENT_URL = import.meta.env.VITE_EDGE_AGENT_URL || 'http://localhost:8080';
+import { z } from 'zod';
 
-// Cloud API — our API gateway running in Docker locally, or Azure in production.
-export const CLOUD_API_URL = import.meta.env.VITE_CLOUD_API_URL || 'http://localhost:3000';
+/** The longest QR address we accept. Far below what a QR code can hold, so drawing it can never fail. */
+const MAX_ADDRESS_LENGTH = 500;
 
-// The station this kiosk is installed at.
-// During development we use the test station seeded in Phase 17.
-export const STATION_ID = import.meta.env.VITE_STATION_ID || 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+function isWebAddress(value: string): boolean {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'https:' || protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
 
-// How long to wait for the edge agent before falling back to cloud (milliseconds).
-export const EDGE_AGENT_TIMEOUT_MS = 2000;
+const phoneSchema = z.string().trim().min(1).max(30);
+// Only web addresses: a QR code that opened javascript: or ftp: would be a trap for customers.
+const addressSchema = z.string().trim().max(MAX_ADDRESS_LENGTH).refine(isWebAddress);
 
-// Idle timeout before attract mode activates (milliseconds). 90 seconds per architecture.
-export const IDLE_TIMEOUT_MS = 90_000;
+export interface KioskConfig {
+  /** The number shown on the Help screen. Null when none is configured. */
+  supportPhone: string | null;
+  /** The address the idle screen's QR code opens. Null means no code is shown. */
+  appLandingUrl: string | null;
+}
 
-// How often to poll payment status during UPI QR flow (milliseconds). 2 seconds per architecture.
-export const PAYMENT_POLL_INTERVAL_MS = 2000;
+/** One optional setting: missing, blank or invalid all mean "not set", and never affect the other settings. */
+function readOptional(schema: z.ZodType<string>, value: unknown): string | null {
+  const parsed = schema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
 
-// Maximum time to wait for UPI payment before giving up (milliseconds). 5 minutes per architecture.
-export const PAYMENT_POLL_MAX_MS = 300_000;
+export function loadConfig(env: Record<string, unknown>): KioskConfig {
+  return {
+    supportPhone: readOptional(phoneSchema, env['VITE_SUPPORT_PHONE']),
+    appLandingUrl: readOptional(addressSchema, env['VITE_APP_LANDING_URL']),
+  };
+}
 
-// How often to refresh locker availability in the sidebar (milliseconds).
-export const AVAILABILITY_POLL_INTERVAL_MS = 10_000;
-
-// Physical dimensions shown to users on the size selection screen.
-export const LOCKER_DIMENSIONS: Record<string, { label: string; dimensions: string; icon: string }> = {
-  small: {
-    label: 'Small',
-    dimensions: '30cm × 30cm × 45cm',
-    icon: '📦',
-  },
-  medium: {
-    label: 'Medium',
-    dimensions: '40cm × 40cm × 60cm',
-    icon: '🗃️',
-  },
-  large: {
-    label: 'Large',
-    dimensions: '60cm × 50cm × 90cm',
-    icon: '🧳',
-  },
-};
-
-// Duration options shown on the duration picker screen.
-export const DURATION_OPTIONS = [1, 2, 3, 4, 6, 8, 12, 24];
-
-// OTP length for phone number verification.
-export const OTP_LENGTH = 6;
+export const config: KioskConfig = loadConfig(import.meta.env);
